@@ -5,7 +5,8 @@
  * Application Development Project
  * Furniture Ordering System - JUnit Tests
  */
-
+package furnitureordering.tests;
+import furnitureordering.model.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 

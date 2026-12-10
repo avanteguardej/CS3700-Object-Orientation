@@ -5,7 +5,8 @@
  * Application Development Project
  * Furniture Ordering System
  */
-
+package furnitureordering.app;
+import furnitureordering.model.*;
 public class FurnitureOrderingSystem {
 
     public static void main(String[] args) {

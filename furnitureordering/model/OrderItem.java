@@ -6,7 +6,7 @@
  * Furniture Ordering System
  * Updated for Module 9
  */
-
+package furnitureordering.model;
 public class OrderItem {
 
     // Final attributes for an individual order item.

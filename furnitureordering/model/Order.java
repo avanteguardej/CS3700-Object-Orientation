@@ -6,7 +6,7 @@
  * Furniture Ordering System
  * Updated for Module 9
  */
-
+package furnitureordering.model;
 import java.util.ArrayList;
 
 public class Order {
