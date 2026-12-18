@@ -1,16 +1,20 @@
-
 /*
  * Joyce Keizer
  * CS 3700 - Object Orientation
  * Application Development Project
  * Furniture Ordering System - JUnit Tests
  */
+
 package furnitureordering.tests;
+
 import furnitureordering.model.*;
+import furnitureordering.payment.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 public class FurnitureOrderingSystemTest {
+
+    // Original furniture and order tests.
 
     @Test
     public void testFurniturePrice() {
@@ -76,6 +80,8 @@ public class FurnitureOrderingSystemTest {
         order.addItem(new OrderItem(table, 1));
         order.addItem(new OrderItem(chair, 4));
 
+        // Independently verified total:
+        // 1299.99 + 799.99 + (149.99 * 4) = 2699.94
         assertEquals(2699.94, order.calculateTotal(), 0.001);
     }
 
@@ -122,5 +128,115 @@ public class FurnitureOrderingSystemTest {
             order.addItem(null);
         });
     }
-}
 
+    // Module 10 - Payment interface and polymorphism tests.
+
+    @Test
+    public void testCreditCardPayment() {
+        Payment payment = new CreditCardPayment();
+
+        assertTrue(payment.processPayment(2699.94));
+        assertEquals("Credit Card", payment.getPaymentMethod());
+    }
+
+    @Test
+    public void testPayPalPayment() {
+        Payment payment = new PayPalPayment();
+
+        assertTrue(payment.processPayment(2699.94));
+        assertEquals("PayPal", payment.getPaymentMethod());
+    }
+
+    @Test
+    public void testGiftCardPayment() {
+        GiftCardPayment payment = new GiftCardPayment(3000.00);
+
+        assertTrue(payment.processPayment(2699.94));
+        assertEquals("Gift Card", payment.getPaymentMethod());
+
+        // 3000.00 - 2699.94 = 300.06
+        assertEquals(300.06, payment.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testInsufficientGiftCardBalance() {
+        GiftCardPayment payment = new GiftCardPayment(500.00);
+
+        assertFalse(payment.processPayment(2699.94));
+
+        // A declined payment must not change the balance.
+        assertEquals(500.00, payment.getBalance(), 0.001);
+    }
+
+    @Test
+    public void testInvalidGiftCardBalance() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new GiftCardPayment(-100.00);
+        });
+    }
+
+    @Test
+    public void testNegativePaymentAmount() {
+        Payment[] payments = {
+            new CreditCardPayment(),
+            new PayPalPayment(),
+            new GiftCardPayment(3000.00)
+        };
+
+        for (Payment payment : payments) {
+            assertFalse(payment.processPayment(-100.00));
+        }
+    }
+
+    @Test
+    public void testZeroPaymentAmount() {
+        Payment[] payments = {
+            new CreditCardPayment(),
+            new PayPalPayment(),
+            new GiftCardPayment(3000.00)
+        };
+
+        for (Payment payment : payments) {
+            assertFalse(payment.processPayment(0.00));
+        }
+    }
+
+    @Test
+    public void testNonFinitePaymentAmount() {
+        Payment[] payments = {
+            new CreditCardPayment(),
+            new PayPalPayment(),
+            new GiftCardPayment(3000.00)
+        };
+
+        for (Payment payment : payments) {
+            assertFalse(payment.processPayment(Double.NaN));
+            assertFalse(payment.processPayment(Double.POSITIVE_INFINITY));
+            assertFalse(payment.processPayment(Double.NEGATIVE_INFINITY));
+        }
+    }
+
+    @Test
+    public void testPaymentPolymorphism() {
+
+        // Different objects are accessed through the same interface.
+        Payment[] payments = {
+            new CreditCardPayment(),
+            new PayPalPayment(),
+            new GiftCardPayment(3000.00),
+            new GiftCardPayment(500.00)
+        };
+
+        boolean[] expectedResults = {
+            true, true, true, false
+        };
+
+        // The appropriate implementation is selected at runtime.
+        for (int i = 0; i < payments.length; i++) {
+            assertEquals(
+                expectedResults[i],
+                payments[i].processPayment(2699.94)
+            );
+        }
+    }
+}

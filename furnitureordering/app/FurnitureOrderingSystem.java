@@ -1,12 +1,15 @@
-
 /*
  * Joyce Keizer
  * CS 3700 - Object Orientation
  * Application Development Project
  * Furniture Ordering System
  */
+
 package furnitureordering.app;
+
 import furnitureordering.model.*;
+import furnitureordering.payment.*;
+
 public class FurnitureOrderingSystem {
 
     public static void main(String[] args) {
@@ -42,5 +45,34 @@ public class FurnitureOrderingSystem {
 
         // Display the complete order.
         order.displayOrder();
+
+        // Retrieve the calculated order total.
+        double orderTotal = order.calculateTotal();
+
+        // Demonstrate polymorphism using the Payment interface.
+        Payment[] paymentMethods = {
+            new CreditCardPayment(),
+            new PayPalPayment(),
+            new GiftCardPayment(3000.00),
+            new GiftCardPayment(500.00)
+        };
+
+        System.out.println("\nSIMULATED PAYMENT OPTIONS");
+        System.out.println("-----------------------------");
+
+        // Demonstrate each payment option independently.
+        for (Payment payment : paymentMethods) {
+
+            System.out.println(
+                "\nPayment Method: " + payment.getPaymentMethod()
+            );
+
+            boolean successful = payment.processPayment(orderTotal);
+
+            System.out.println(
+                "Payment Status: " +
+                (successful ? "Successful" : "Declined")
+            );
+        }
     }
 }
