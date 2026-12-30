@@ -1,12 +1,13 @@
-
 /*
  * Joyce Keizer
  * CS 3700 - Object Orientation
  * Application Development Project
  * Furniture Ordering System
- * Updated for Module 9
+ * Updated for Module 12
  */
+
 package furnitureordering.model;
+
 public class Customer {
 
     // Final attributes cannot be reassigned.
@@ -17,13 +18,33 @@ public class Customer {
     // Shipping address remains changeable.
     private String shippingAddress;
 
-    // Constructor initializes customer information.
+    // Constructor initializes and validates customer information.
     public Customer(int customerId, String name,
                     String email, String shippingAddress) {
+
+        if (customerId <= 0) {
+            throw new IllegalArgumentException(
+                "Customer ID must be positive."
+            );
+        }
+
+        validateText(name, "Customer name");
+        validateText(email, "Email");
+        validateText(shippingAddress, "Shipping address");
+
         this.customerId = customerId;
         this.name = name;
         this.email = email;
         this.shippingAddress = shippingAddress;
+    }
+
+    // Validates required text fields.
+    private static void validateText(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(
+                fieldName + " cannot be blank."
+            );
+        }
     }
 
     // Getter methods.
@@ -43,8 +64,9 @@ public class Customer {
         return shippingAddress;
     }
 
-    // Updates the customer's shipping address.
+    // Validates and updates the customer's shipping address.
     public void updateShippingAddress(String newAddress) {
+        validateText(newAddress, "Shipping address");
         this.shippingAddress = newAddress;
     }
 

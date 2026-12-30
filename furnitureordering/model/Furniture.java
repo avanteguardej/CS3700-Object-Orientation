@@ -1,12 +1,13 @@
-
 /*
  * Joyce Keizer
  * CS 3700 - Object Orientation
  * Application Development Project
  * Furniture Ordering System
- * Updated for Module 9
+ * Updated for Module 12
  */
+
 package furnitureordering.model;
+
 public class Furniture {
 
     // Final attributes cannot be reassigned after initialization.
@@ -19,9 +20,10 @@ public class Furniture {
     public Furniture(int productId, String name,
                      String category, double price) {
 
-        if (price < 0) {
+        // Validate that the price is finite and non-negative.
+        if (!Double.isFinite(price) || price < 0) {
             throw new IllegalArgumentException(
-                "Price cannot be negative."
+                "Price must be a finite, non-negative number."
             );
         }
 

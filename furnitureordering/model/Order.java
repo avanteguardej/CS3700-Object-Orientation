@@ -1,12 +1,13 @@
-
 /*
  * Joyce Keizer
  * CS 3700 - Object Orientation
  * Application Development Project
  * Furniture Ordering System
- * Updated for Module 9
+ * Updated for Module 12
  */
+
 package furnitureordering.model;
+
 import java.util.ArrayList;
 
 public class Order {
@@ -16,8 +17,14 @@ public class Order {
     private final Customer customer;
     private final ArrayList<OrderItem> items;
 
-    // Constructor initializes the order.
+    // Constructor initializes and validates the order.
     public Order(int orderId, Customer customer) {
+
+        if (orderId <= 0) {
+            throw new IllegalArgumentException(
+                "Order ID must be positive."
+            );
+        }
 
         if (customer == null) {
             throw new IllegalArgumentException(
